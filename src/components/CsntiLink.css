@@ -1,0 +1,105 @@
+/* The link home from the bottom of csnti.net/cat-gallery/index.html.
+
+   The anchor is styled from that page's .home a rule verbatim:
+
+     display:inline-flex; align-items:center; gap:8px;
+     font-family:Garamond,Georgia,serif; font-size:large; font-weight:400;
+     line-height:normal; color:var(--link-text)
+
+   `large` is deliberate — the gallery names the keyword rather than 18px so
+   the link tracks the browser's own default text size, and this copy does the
+   same. The icon is the gallery's chain link: 18px square, 1.7 stroke, round
+   caps and joins, tinted with that page's soft tone; the label is underlined
+   on hover only, in the accent colour, 3px off; keyboard focus rings in the
+   accent, as there.
+
+   Where the gallery's footer gives .home `margin:8px 0 0`, this page puts the
+   row at the foot of the whole document, so it starts on the gallery's own
+   page gutter and is carried down by the list growing. */
+
+/* the footer band: full window width, inset by the gallery's own page gutter —
+   the gallery's body padding (28px, 14px under 600, 12px under 420) — so the
+   link lands in the window's bottom-left corner rather than in the card's
+   column. */
+.home-foot{
+  /* The band spans the window, including the scrollbar gutter that html
+     reserves on both edges (index.css). `--scroll-gutter` is that gutter,
+     measured before first paint (useCornerRails.js); stepping back over it with
+     a negative margin keeps the gallery's 28px measured from the window's left
+     edge. It is 0px under overlay scrollbars, and 0px if the browser ignores
+     scrollbar-gutter. */
+  margin-left:calc(-1 * var(--scroll-gutter, 0px));
+  padding:0 28px;
+}
+/* the gallery's `.home` row: 8px above it, and it is a row, so the icon and
+   the label centre on each other. */
+.home{
+  margin:8px 0 0;
+  display:flex;
+  align-items:center;
+}
+/* The gallery's build stamp, reduced to its footprint. `font-size:large` in
+   the same serif with `line-height:normal` is the stamp's own type, so this
+   reserves the same 22px line box the browser gives that stamp, whatever the
+   installed serif's metrics are; the padding is the gallery's body padding
+   below the stamp. Together: 12 + 22 + 40 = the 74px the gallery keeps between
+   its link's bottom and the page's bottom (62px under 600, 46px under 420). */
+.stamp-space{
+  margin:12px 0 0;
+  padding:0 0 40px;
+  font-family:Garamond,Georgia,serif;
+  font-size:large;
+  line-height:normal;
+}
+@media (max-width:600px){
+  .home-foot{ padding:0 14px }
+  .stamp-space{ padding-bottom:28px }
+}
+@media (max-width:420px){
+  .home-foot{ padding:0 12px }
+  .stamp-space{ padding-bottom:12px }
+}
+.csnti{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:Garamond,Georgia,serif;
+  font-size:large;
+  font-weight:400;
+  line-height:normal;
+  color:var(--link-text);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.csnti svg{
+  flex:none;
+  display:block;
+  width:18px;
+  height:18px;
+  color:var(--link-icon);
+  /* The icon is 18px tall in a 21px line box, so centring it would put it 1.5px
+     below the label's top edge — and browsers snap painted boxes to whole
+     pixels, so 1.5px lands exactly on a rounding boundary: depending on the
+     page's fractional phase the icon gets pushed 1px or 2px down, which is what
+     made it sit a pixel lower than the same icon on the gallery. An exact 1px
+     offset always rounds to 1px, so the icon keeps the gallery's relationship
+     to the label at every phase. The 0.5px is the whole shift, and `relative`
+     means it moves the paint without moving the layout. */
+  position:relative;
+  top:-0.5px;
+}
+.csnti:hover span{
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-color:var(--accent);
+}
+/* the app rings every focus with a dashed outline; the gallery rings only for
+   keyboard focus, so match that */
+.csnti:focus{
+  outline:none;
+}
+.csnti:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+  border-radius:4px;
+}

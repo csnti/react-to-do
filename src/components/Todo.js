@@ -51,7 +51,7 @@ export default function Todo(props) {
     </form>
   );
   const viewTemplate = (
-    <div className="stack-small">
+    <div className="todo-row">
       <div className="c-cb">
           <input
             id={props.id}
@@ -60,10 +60,10 @@ export default function Todo(props) {
             onChange={() => props.toggleTaskCompleted(props.id)}
           />
           <label className="todo-label" htmlFor={props.id}>
-            {props.name}
+            <span className="todo-name">{props.name}</span>
           </label>
         </div>
-        <div className="btn-group">
+        <div className="todo-actions">
           <button
             type="button"
             className="btn"
@@ -74,7 +74,7 @@ export default function Todo(props) {
           </button>
           <button
             type="button"
-            className="btn btn__danger"
+            className="btn btn--danger"
             onClick={() => props.deleteTask(props.id)}
           >
             Delete <span className="visually-hidden">{props.name}</span>

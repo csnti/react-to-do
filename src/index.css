@@ -1,3 +1,208 @@
+/* PALETTE
+   The Night/Solarized control sets --shift (0..1) on <html>. Every colour the
+   app uses below is a blend of the two palettes here, so the page cross-fades
+   between them exactly the way csnti.net/index.html does. The night values are
+   this app's original colours, so at shift 0 nothing about the app changes;
+   the Solarized values are Solarized Light's base3/base2/base00/base1 with its
+   blue, green and red accents. color-mix is the only requirement; where it is
+   missing the night palette stands and the control idles, as on csnti.net. */
+:root{
+  --shift:0;
+  /* the halo is the one accent touch that still leaves early: an amber haze
+     around Night's edge, gone by 30%, while the edge itself runs the whole way */
+  --leg-glow:clamp(0,var(--shift) / .3,1);
+  /* the ink is the same kind of blend as every ground colour: one straight mix
+     from the Night ink to the Solarized black across the sweep, starting at 10%
+     so Night is left exactly as it was. No threshold, no crossing stop — the
+     text fades through the card's own tone slowly, the way cat-gallery's text
+     does, instead of switching sides in one step. */
+  --leg-ink:clamp(0,(var(--shift) - .10) / .90,1);
+
+  /* night (the original scheme) */
+  --night-page:#0E1116; --night-card:#231F29;
+  /* Night's ink is one warm STONE grey — #b8b2a6, 7.7:1 on the card and 9:1 on
+     the page — and every letter and number in the app uses it: the title, the
+     task names, the count, the filter and Add labels, Edit/Delete, the theme
+     control's own NIGHT/SOLARIZED, and the csnti.net link. There is no second
+     text colour in Night. */
+  --night-fg:#b8b2a6;
+  /* the one deliberate exception to the single ink: the Add button and the
+     pressed filter sit on a cream block, where the stone grey is only 2:1. Their
+     labels use a true neutral grey instead (8:1 on the cream) and blend to the
+     Solarized black across the sweep. No other glyph changes. */
+  --night-action-fg:#4d4d4d;
+  --night-soft:#D8DEE9; --night-input-fg:#000000;
+  --night-line:#4d4d4d; --night-line-soft:#afafaf; --night-line-strong:#565656;
+  /* the three filter buttons take the cream edge in Night, like the card and the
+     Add button; at the Solarized end they take the same base01 blue-grey as the
+     card's rim, so every outline inside the card is one colour */
+  --night-filter-line:#fbf8ee; --sun-filter-line:#586e75;
+  /* the entry bar's outline: black in Night; at the Solarized end the same
+     base01 as the rim and the other inner borders (the fill is #d8dade either
+     way) */
+  --night-input-line:#000000; --sun-input-line:#586e75;
+  --night-danger:#f4212f92; --night-ring:#228bec;
+
+  /* the entry field and the checkbox squares: a light grey in Night, a warm
+     sand #eee8d5 at the Solarized end, a step below the card so the field still
+     reads as a well even though every surface there is cream. */
+  --night-input-bg:#d8dade; --sun-input-bg:#eee8d5;
+
+  /* THE ACCENT PATH — one route shared by the card's edge, the entry bar, the
+     Add button, the pressed filter and the checkbox tick, so they all move
+     together. Every colour on it is a single straight blend from its Night value
+     to its Solarized value, built exactly like the ink below: no dusk/plum/sand
+     stops, nothing held, nothing that switches at a threshold. A one-percent
+     nudge is a one-percent change in all of them. The values live beside each
+     colour, further down. */
+
+  /* the to-do card's edge: warm cream #fbf8ee in Night, fading to Solarized's
+     base01 blue-grey at the far end rather than to black, which was too heavy a
+     frame for the cream card. At Night the same cream is the fill of the Add button and
+     the pressed filter, so edge and filled controls start as one colour; as the
+     knob moves the edge darkens to base01 while those fills turn green, so the
+     frame and the blocks inside it part company on purpose. The halo is a soft
+     cream haze around the edge, and is fully gone before the halfway mark. */
+  --night-card-border:#fbf8ee; --sun-card-border:#586e75;
+  /* the rim in Night is the app's own stone ink rather than the pale base2 it
+     used to be: the frame sits back into the dark card instead of glowing round
+     it. At 7.7:1 on the card it is still a clear line. At the Solarized end it
+     is base01, a blue-grey at 5:1 on the card. */
+  --night-card-edge:#b8b2a6; --sun-card-edge:#586e75;
+  /* the halo follows the rim's hue now that the rim is darker, so the haze and
+     the line stay one object */
+  --night-card-glow:rgba(184,178,166,.16); --sun-card-glow:rgba(0,0,0,0);
+  /* the filled controls (Add, the pressed filter) carry the same ink as every
+     other piece of text — there is no second label colour — and their fill is a
+     single blend of its own: the Night cream through to a light green at the
+     Solarized end (defined with the Solarized palette below), so the block
+     under the label slides from cream to green without a stop. */
+
+  /* Solarized Light, with one deliberate departure: all of its text is base01's
+     blue-grey #586e75 — the same colour as the card's rim and every inner
+     border — so the Solarized end reads as one drawn frame rather than black
+     type inside a grey box. Two things sit outside that rule: the Add and
+     pressed labels, which take a slightly darker base01 on the light green, and
+     the tick, which is the near-black green --sun-check-ink on the pale field. */
+  --sun-page:#fef6e0; --sun-card:#f6eed9; --sun-fg:#586e75;
+  /* the filled controls' Solarized end: a pale green drawn from Solarized's own
+     green (#859900) but lifted almost to paper and pulled from khaki toward a
+     true green, so it reads as green on the cream card without introducing a
+     colour the palette does not know. Tinted at 24% into base3 it would be
+     #e5e3b6 — olive; this is that tint with its hue opened to ~93 degrees. */
+  --sun-action-bg:#d6e6c9;
+  /* the two filled controls take the border's base01, a shade darker, so their
+     labels belong to the frame's colour rather than reading as pure black */
+  --sun-action-fg:#4b5e63;
+  --sun-soft:#eee8d5; --sun-input-fg:#586e75;
+  /* the checked mark's own Solarized colour, a near-black green */
+  --sun-check-ink:#000300;
+  /* the generic line tokens are inner borders too, so they land on the same
+     base01: the rename field, the row buttons and anything else edged in them */
+  --sun-line:#586e75; --sun-line-soft:#586e75; --sun-line-strong:#586e75;
+  --sun-danger:#dc322f99; --sun-ring:#268bd2;
+
+  /* the theme control's own colours, shared with csnti.net/index.html */
+  --sun-muted:#000000;
+  --night-accent:#8496a8; --sun-accent:#268bd2;
+  --night-focus:rgba(207,216,227,.55); --sun-focus:rgba(88,110,117,.6);
+  /* the footer link's ink and icon. Deliberately not the gallery's azure white
+     any more: on this page's near-black ground that read as the brightest thing
+     on screen, pulling the eye to the corner. A neutral grey keeps it legible
+     and lets the card own the page; the icon is a shade quieter than the words,
+     as the gallery's is. Solarized keeps the gallery's own base01 blue-grey. */
+
+  /* the night values are the fallback: a browser without color-mix keeps the
+     original look and the slider has nothing to paint */
+  --page:var(--night-page); --card:var(--night-card); --fg:var(--night-fg);
+  --soft:var(--night-soft); --input-fg:var(--night-input-fg);
+  --input-bg:var(--night-input-bg);
+  --line:var(--night-line); --line-soft:var(--night-line-soft);
+  --line-strong:var(--night-line-strong); --filter-line:var(--night-filter-line);
+  --input-line:var(--night-input-line);
+  --danger:var(--night-danger); --ring:var(--night-ring);
+  --muted:var(--night-fg); --theme-label:var(--night-fg);
+  --accent:var(--night-accent); --focus:var(--night-focus);
+  --link-text:var(--night-fg); --link-icon:var(--night-fg);
+  --action-fg:var(--night-action-fg); --action-bg:var(--night-card-border);
+  --check-ink:var(--night-input-fg);
+  --card-border:var(--night-card-border); --card-edge:var(--night-card-edge);
+  --card-glow:var(--night-card-glow);
+}
+@supports (color:color-mix(in srgb,red,blue)){
+  :root{
+    --page:color-mix(in srgb,var(--sun-page) calc(var(--shift) * 100%),var(--night-page));
+    --card:color-mix(in srgb,var(--sun-card) calc(var(--shift) * 100%),var(--night-card));
+    --soft:color-mix(in srgb,var(--sun-soft) calc(var(--shift) * 100%),var(--night-soft));
+    --input-fg:color-mix(in srgb,var(--sun-input-fg) calc(var(--shift) * 100%),var(--night-input-fg));
+    --check-ink:color-mix(in srgb,var(--sun-check-ink) calc(var(--shift) * 100%),var(--night-input-fg));
+    /* the field and the edge follow the accent path (see ACCENT PATH above):
+       one straight mix each, sun colour at shift%, Night colour behind it, in
+       the same sRGB the ink uses. Nothing is held and nothing is clamped. The
+       Add button and the pressed filter join them at Night and then take their
+       own straight blend to green, so every fill still changes by well under a
+       unit of 255 for a one-percent nudge. */
+    --input-bg:color-mix(in srgb,var(--sun-input-bg) calc(var(--shift) * 100%),var(--night-input-bg));
+    --fg:color-mix(in srgb,var(--sun-fg) calc(var(--leg-ink) * 100%),var(--night-fg));
+    --muted:var(--fg);
+    --theme-label:var(--fg);
+    --link-text:var(--fg);
+    --line:color-mix(in srgb,var(--sun-line) calc(var(--shift) * 100%),var(--night-line));
+    --line-soft:color-mix(in srgb,var(--sun-line-soft) calc(var(--shift) * 100%),var(--night-line-soft));
+    --line-strong:color-mix(in srgb,var(--sun-line-strong) calc(var(--shift) * 100%),var(--night-line-strong));
+    --filter-line:color-mix(in srgb,var(--sun-filter-line) calc(var(--shift) * 100%),var(--night-filter-line));
+    --input-line:color-mix(in srgb,var(--sun-input-line) calc(var(--shift) * 100%),var(--night-input-line));
+    --danger:color-mix(in srgb,var(--sun-danger) calc(var(--shift) * 100%),var(--night-danger));
+    --ring:color-mix(in srgb,var(--sun-ring) calc(var(--shift) * 100%),var(--night-ring));
+    --accent:color-mix(in srgb,var(--sun-accent) calc(var(--shift) * 100%),var(--night-accent));
+    --focus:color-mix(in srgb,var(--sun-focus) calc(var(--shift) * 100%),var(--night-focus));
+    /* the chain icon is a glyph too: it rides the same ink, or it would sink into
+       the page's grey at mid-sweep while the words beside it stayed legible */
+    --link-icon:var(--fg);
+    --card-border:color-mix(in srgb,var(--sun-card-border) calc(var(--shift) * 100%),var(--night-card-border));
+    --card-edge:color-mix(in srgb,var(--sun-card-edge) calc(var(--shift) * 100%),var(--night-card-edge));
+    --card-glow:color-mix(in srgb,var(--sun-card-glow) calc(var(--leg-glow) * 100%),var(--night-card-glow));
+    /* the filled controls' label is their own ink: a neutral grey in Night that
+       clears the cream block, running straight to a darker base01 at the
+       Solarized end. The block under it is its own one straight
+       blend, Night cream to Solarized green, so the fill changes by well under
+       half a unit of 255 for a one-percent nudge of the knob. */
+    --action-fg:color-mix(in srgb,var(--sun-action-fg) calc(var(--shift) * 100%),var(--night-action-fg));
+    --action-bg:color-mix(in srgb,var(--sun-action-bg) calc(var(--shift) * 100%),var(--night-card-border));
+  }
+}
+
+/* INK RAMPS WITH THE LAMP
+   Every ground colour above is a colour-mix, so dragging the slider brightens the
+   page, the card, the borders and the entry bar smoothly from Night to Solarized.
+   The ink does exactly the same thing, with the same kind of mix and the same
+   interpolation (sRGB, as on cat-gallery): from 10% of the sweep the stone greys
+   down towards the Solarized black and reaches it at 100%. One straight blend —
+   no threshold, no crossing stop, nothing animated — so a one-percent nudge is
+   always a one-percent change of ink.
+
+   That means the text necessarily passes through the card's own tone somewhere
+   around 40%, and for a stretch either side of it the glyphs are faint: the same
+   thing cat-gallery's text does between roughly 45% and 80%, where it measures
+   about 1.0:1 at the middle. The fade is slow on purpose, because a slow fade
+   reads as a cross-fade; a fast one reads as a switch. Measured against the real
+   mixes here: 5.8:1 at 10%, 3.3:1 at 20%, 1.8:1 at 30%, 1.0:1 at 40%, 1.8:1 at
+   50%, 3.2:1 at 60%, 5.5:1 at 70%, 9.1:1 at 80%, 14.0:1 at 90%, 19.5:1 at 100%.
+
+   Every piece of text in the app reads that one --fg — title, tasks, count, filter
+   and button labels, row actions, the theme control's own labels, the footer link
+   — so at any slider position they are all the same colour. */
+
+/* Selecting text with the mouse used to paint the browser's own blue, which was
+   the one colour on the page that ignored the palette. The highlight is the ink
+   itself, and the selected glyphs take the ground colour so they stay legible
+   inside it — the same two colours the rest of the app uses, at every position
+   of the sweep. */
+::selection {
+  background: color-mix(in oklab, var(--fg) 88%, transparent);
+  color: var(--page);
+}
+
 /* RESETS */
 *,
 *::before,
@@ -5,11 +210,31 @@
   box-sizing: border-box;
 }
 *:focus {
-  outline: 3px dashed #228bec;
+  outline: 3px dashed var(--ring);
   outline-offset: 0;
 }
 html {
   font: 62.5% / 1.15 sans-serif;
+  /* Always show the scrollbar, as csnti.net's taller pages do. The reserved
+     gutter is also what keeps this page's theme control on the same x as the
+     control on csnti.net/index.html (see ThemeSlider.css). */
+  overflow-y: scroll;
+  /* ...and reserve the same gutter on the LEFT, so the card is centred on the
+     window rather than on the scrollport. Without it a classic 15px scrollbar
+     eats one side only and every centred thing in the page sits 7.5px left of
+     the window centre — a right margin that is 15px wider than the left one.
+     The theme control does not move: it is fixed at 28px from the scrollport's
+     right edge either way. The footer band cancels the new left gutter in
+     CsntiLink.css, because the gallery's 28px is measured from the window. */
+  scrollbar-gutter: stable both-edges;
+  /* That always-on scrollbar is painted by the browser, and the native track is
+     white in the Solarized (light) scheme — a hard white band down the side of
+     a cream page — and grey in Night. Tint the track with the page colour so it
+     reads as part of the page, and give the thumb a quiet version of the text
+     ink so it is still findable. This colours the scrollbar only: it inherits
+     to no other control and changes no width, so the gutter that centres the
+     card is unaffected. */
+  scrollbar-color: color-mix(in srgb, var(--fg) 30%, var(--page)) var(--page);
 }
 h1,
 h2 {
@@ -55,16 +280,96 @@ input[type="text"] {
 }
 body {
   width: 100%;
-  max-width: 68rem;
-  margin: 0 auto;
+  margin: 0;
+  /* No max-width or padding here: the card's column and the corner rail are
+     applied to .page, so the page footer (which spans the window and sits on
+     the 28px gutter, as it does on cat-gallery) is not pushed inward with the
+     card. */
   font: 1.6rem/1.25 Arial, sans-serif;
-  background-color: #0E1116;
-  color: lightgrey;
+  background-color: var(--page);
+  color: var(--fg);
 }
 @media screen and (min-width: 620px) {
   body {
     font-size: 1.9rem;
     line-height: 1.31579;
+  }
+}
+/* The page column: the card's column, the footer under it, and never less than
+   the window. .page takes the slack, so when the list is short the link is
+   pushed down to sit the same distance above the bottom edge that it does on
+   cat-gallery — where the footer can only ever be seen at the very end of the
+   page, 69px up. Without this the page was a few pixels taller than the window
+   and the link read as sitting lower until you scrolled. When the list is long
+   the column grows, the slack goes to zero, and the link follows the content. */
+.shell{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+.shell > .page{
+  flex:1 0 auto;
+}
+/* RESPONSIVE CHROME
+   The theme control is the only thing in a corner: top-right, 24px down and
+   28px in, exactly where csnti.net puts it. The csnti.net link is the page's
+   footer: it spans the window on the site's 28px gutter at the foot of the
+   document, so every task added pushes it further down — it is never pinned to
+   the viewport and needs no reservation of its own. .page is the card's
+   column, which is what carries the width cap and the rail.
+
+   Nothing may cover the card, so while the control is in its corner the column
+   reserves a rail of the control's measured width on BOTH sides, and when that
+   leaves the card under 480px the page goes stacked: the control drops into
+   flow above the card and the footer stays where it is, after it. Because the
+   rail comes from the real box rather than an assumed width, a browser that
+   renders the control's small labels larger (a minimum font size setting)
+   simply gets a wider rail — or the stacked page — instead of an overlapping
+   control. Equal gutters are what keep the card centred; a rail on the right
+   only would push it off the window centre. */
+.page {
+  display: flex;
+  flex-direction: column;
+  /* the card's column: capped, and centred on the window. width:100% is what
+     makes the column fill the window up to the cap: .page is a flex item of
+     .shell, and a flex item with auto cross-axis margins is not stretched, so
+     without it the column would shrink to the card's content width. */
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.page > .todoapp {
+  /* no auto side margins: in this flex column they suppress the item's stretch
+     and the card shrinks to its content width instead of filling the page */
+  margin: 1.2rem 0 2.4rem;
+}
+html[data-rails] .page {
+  display: block;
+  max-width: none;
+  margin: 0;
+  /* the fallback only covers the instant before the effect measures; a page
+     without JS never gets data-rails and stays stacked */
+  padding: 0 var(--rail, 289px);
+}
+html[data-rails] .page > .todoapp {
+  margin: 2rem auto 4rem;
+}
+/* Below the card's own 680px the card is full-bleed; inset the column so the
+   stacked controls keep the page's gutters instead of touching the edges. */
+@media screen and (max-width: 680px) {
+  .page {
+    padding: 0 14px;
+  }
+  /* the theme control stacks above the card here, and the fold chevron pokes
+     half its height above the card's top edge — a little more air keeps the two
+     from touching */
+  .page > .todoapp {
+    margin-top: 2.2rem;
+  }
+}
+@media screen and (max-width: 420px) {
+  .page {
+    padding: 0 12px;
   }
 }
 /*END RESETS*/
@@ -75,29 +380,33 @@ body {
 }
 .btn {
   padding: 0.8rem 1rem 0.7rem;
-  border: 0.2rem solid #4d4d4d;
+  border: 0.2rem solid var(--line);
   cursor: pointer;
   text-transform: capitalize;
 }
 .btn.toggle-btn {
   border-width: 1px;
-  border-color: rgb(175, 175, 175);
+  border-color: var(--filter-line);
 }
 .btn.toggle-btn[aria-pressed="true"] {
   text-decoration: underline;
-  border-color: #4d4d4d;
+  border-color: var(--filter-line);
 }
 .btn__danger {
-  color: lightgrey;
-  background-color: #f4212f92;
+  color: var(--fg);
+  background-color: var(--danger);
   border-color: #00000000;
 }
 .btn__filter {
-  border-color: lightgrey;
+  border-color: var(--fg);
 }
 .btn__primary {
-  color: lightgrey;
-  background-color: #539764;
+  /* the Add button's edge is the fill itself rather than the card's rim: the
+     block is cream in Night and light green at the Solarized end, and its
+     outline always matches, so the button reads as one object at both ends */
+  color: var(--action-fg);
+  background-color: var(--action-bg);
+  border-color: var(--action-bg);
 }
 .btn-group {
   display: flex;
@@ -146,11 +455,23 @@ body {
 }
 /* END GLOBAL STYLES */
 .todoapp {
-  background: #231F29 ;
-  margin: 2rem 0 4rem 0;
+  background: var(--card) ;
+  /* 60rem, not the template's 68rem: at 680 the card sat almost against the
+     corner controls on a 1280px screen. Narrower leaves visible air on both
+     sides while the content column (50rem) is untouched. */
+  max-width: 60rem;
+  margin: 2rem auto 4rem;
   padding: 1rem;
   position: relative;
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2), 0 2.5rem 5rem 0 rgba(0, 0, 0, 0.1);
+  /* a sunset rim: dark gold, with the same token stacked twice — a tight rim
+     plus a wide haze — so the light falls off gradually instead of ending in a
+     hard ring. It fades out entirely in Solarized. box-sizing is border-box, so
+     the card keeps its 60rem outer width — the border eats into the padding,
+     not the page. */
+  border: 0.2rem solid var(--card-edge);
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2), 0 2.5rem 5rem 0 rgba(0, 0, 0, 0.1),
+              0 0 1.8rem 0 var(--card-glow),
+              0 0 5.4rem 0.4rem var(--card-glow);
 }
 @media screen and (min-width: 550px) {
   .todoapp {
@@ -164,13 +485,346 @@ body {
 }
 .todoapp > form {
   max-width: 100%;
+  /* the field and Add share one line, so the top of the card is a single
+     "add a task" control rather than two stacked full-width bars */
+  display: flex;
+  gap: 0.8rem;
+  align-items: stretch;
 }
-.todoapp > h1 {
+.todoapp > form .input__lg {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.todoapp > form .btn__lg {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 12rem;
+  margin-bottom: 0;
+}
+@media screen and (max-width: 480px) {
+  .todoapp > form .btn__lg {
+    min-width: 9rem;
+  }
+}
+.todoapp > h1,
+.card-title h1 {
   display: block;
   max-width: 100%;
   text-align: center;
   margin: 0;
   margin-bottom: 1rem;
+}
+/* THE FOLD CONTROL
+   A tiny chevron sits on the card's top edge. Clicking it folds the heading
+   away and the list rises into the space, so a short window can show more
+   tasks without scrolling. The heading is wrapped in a grid row that animates
+   from 1fr to 0fr — the row is the heading's real height, so the fold needs no
+   magic numbers and stays exact if the heading's size ever changes. */
+.card-title {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 300ms cubic-bezier(.4, 0, .2, 1);
+}
+.card-title__clip {
+  min-height: 0;
+  /* the fold clips downwards only. Laying the clip out as vertical overflow
+     would also cut the tools when a long heading pushes them past the form, so
+     the mask is an inset that reaches far to the right instead. */
+  overflow: visible;
+  clip-path: inset(0 -100vw 0 0);
+}
+/* the heading sits in a shrink-to-fit line so the pencil can hang off its
+   top-right corner. It may take the whole width: a heading long enough to fill
+   the box lets the tools sit out in the card's right-hand padding, to the right
+   of the form, instead of being squeezed or wrapped short for them. */
+.card-title__line {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.card-title:not(.is-folded) .card-title__clip {
+  /* the pencil and the two chips under it are taller than the heading on a
+     narrow phone; this keeps the bottom chip from being clipped by the fold's
+     overflow box */
+  min-height: 6.4rem;
+}
+/* a blank heading has no right-hand corner to hang the tools from, so the line
+   takes the whole row and the tools sit at its right edge — the same seat they
+   take beside the editor. They are always visible in that state, because there
+   is no text left to click, and they no longer leap sideways when the pencil
+   opens the field. */
+.card-title__line.is-empty {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+/* both blank and editing put the tools at the row's top-right corner, measured
+   from the line's top rather than from the field's height, so no change of
+   field, font or platform can shift them when the editor opens */
+.card-title__line.is-empty .title-tools,
+.card-title__line.is-editing .title-tools {
+  position: static;
+  flex: 0 0 auto;
+  margin: 0.1rem 0 0;
+  transform: none;
+}
+/* THE TITLE TOOLS
+   The pencil hangs off the heading's top-right corner and opens the name for
+   editing. Under it are two small rectangles, Undo and Redo, that walk back and
+   forth through the names the heading has had. All three use the app's ink and
+   the filters' edge, so they belong to the same palette as the list. */
+.title-tools {
+  position: absolute;
+  top: 0.1rem;
+  left: 100%;
+  margin-left: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  z-index: 1;
+}
+/* the pencil and the two chips travel together as one block. The arrow beside
+   the pencil is not in here: it is the handle that stays behind when the block
+   slides into the heading and fades, so it has to outlive it. */
+.title-tools__slider {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  transition: transform 260ms cubic-bezier(.4, 0, .2, 1), opacity 200ms linear;
+}
+.title-tools.is-collapsed .title-tools__slider {
+  /* slid a whole block-width past the heading's edge, so it is over the text
+     rather than beside it, by the time the fade finishes */
+  transform: translateX(calc(-100% - 1.4rem));
+  opacity: 0;
+  pointer-events: none;
+}
+/* the little arrow to the right of the pencil: it points into the heading,
+   because that is where the tools go when it is clicked */
+.title-tools__fold {
+  position: absolute;
+  top: 0;
+  left: 2.2rem;
+  width: 1.4rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.title-tools__fold svg {
+  display: block;
+  transition: transform 220ms cubic-bezier(.4, 0, .2, 1);
+}
+.title-tools.is-collapsed .title-tools__fold svg {
+  /* shut: the arrow turns back outwards, the way the tools would come */
+  transform: rotate(180deg);
+}
+.title-tools__fold:hover {
+  opacity: 0.7;
+}
+.title-tool--edit {
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.title-tool--edit:hover {
+  opacity: 0.7;
+}
+/* the two history buttons are one small rectangle each, side by side under the
+   pencil: the curved arrows say undo/redo without a word of 14px type sitting
+   beside the heading */
+.title-hist {
+  display: flex;
+  gap: 0.2rem;
+  /* the pair sits a little lower than the pencil's foot, so the pencil reads as
+     its own mark and the two rectangles as the row beneath it */
+  margin-top: 0.8rem;
+}
+/* the redo arrow sits a touch further from undo than the pair's own gap */
+.title-hist .title-chip:last-child {
+  margin-left: 0.4rem;
+}
+.title-chip {
+  width: 1.6rem;
+  height: 1.4rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 0;
+  color: var(--fg);
+  border: 1px solid var(--filter-line);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.title-chip svg {
+  display: block;
+}
+.title-chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.title-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.title-tool--edit:focus-visible,
+.title-chip:focus-visible,
+.title-tools__fold:focus-visible {
+  outline: 0.2rem solid var(--fg);
+  outline-offset: 0.2rem;
+}
+.title-tool--edit:focus:not(:focus-visible),
+.title-chip:focus:not(:focus-visible),
+.title-tools__fold:focus:not(:focus-visible) {
+  outline: none;
+}
+/* while the editor is open the heading becomes a form row: the field takes the
+   row and the pencil/history column sits flush with its right edge, so the
+   tools never hang off a short field or drift to the right of the title */
+.card-title__line.is-editing {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.card-title__line.is-editing .title-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+/* below the desktop card the side padding is too thin for the tools to hang
+   in, so a long heading keeps a column of its own for them instead — measured
+   as the block's 3.8rem plus its 0.9rem gap on *each* side, because the line
+   is centred and both margins are the same */
+@media screen and (max-width: 680px) {
+  .card-title__line:not(.is-empty):not(.is-editing) {
+    max-width: calc(100% - 9.4rem);
+  }
+}
+/* editing in place: the heading's own type and ink, with a rule under it, so
+   the card does not sprout a form in the middle of the title */
+.title-edit {
+  display: block;
+  margin: 0 auto 1rem;
+  padding: 0.2rem 0.4rem;
+  font-family: inherit;
+  font-size: 2em;
+  font-weight: bold;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border: 0;
+  border-bottom: 2px solid var(--card-border);
+  border-radius: 2px;
+  outline: none;
+}
+.title-edit:focus {
+  border-bottom-color: var(--fg);
+}
+.card-title h1,
+.card-title .title-edit {
+  transition: transform 300ms cubic-bezier(.4, 0, .2, 1), opacity 180ms linear;
+}
+/* the heading is clickable (it hides/shows the title tools), so it should say so
+   before the click: a small lift toward the theme's light neutral, which is
+   lighter than the ink at both ends of the sweep */
+.card-title h1 {
+  cursor: pointer;
+  transition: transform 300ms cubic-bezier(.4, 0, .2, 1), opacity 180ms linear,
+    color 140ms linear;
+}
+.card-title h1:hover {
+  color: color-mix(in srgb, var(--fg) 78%, var(--input-bg));
+}
+.card-title.is-folded {
+  grid-template-rows: 0fr;
+}
+.card-title.is-folded h1,
+.card-title.is-folded .title-edit {
+  transform: translateY(-115%);
+  opacity: 0;
+}
+/* just the arrow now: no pill, no patch of card colour, so the gold edge runs
+   unbroken behind it. It sits just inside the top edge rather than straddling
+   it, because a bare glyph on the rim would be cut by the border line. */
+.card-fold {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  z-index: 2;
+  width: 2.4rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.card-fold:hover {
+  opacity: 0.7;
+}
+/* the browser's own ring is blue, which is the one colour this page does not
+   use; keyboard focus borrows the ink instead */
+.card-fold:focus-visible {
+  outline: 0.2rem solid var(--fg);
+  outline-offset: 0.2rem;
+}
+.card-fold:focus:not(:focus-visible) {
+  outline: none;
+}
+.card-fold svg {
+  display: block;
+  transition: transform 280ms cubic-bezier(.4, 0, .2, 1);
+}
+.card-fold[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-title,
+  .card-title h1,
+  .card-title .title-edit,
+  .card-fold svg {
+    transition: none;
+  }
+}
+/* the count is a caption, not a headline: at 28.5px it was the loudest thing on
+   the card after the title, so the tasks sat under a shout */
+#list-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin: 2rem auto 0;
 }
 .label__lg {
   line-height: 1.01567;
@@ -181,12 +835,12 @@ body {
 }
 .input__lg {
   padding: 2rem;
-  color: #000000;
-  background-color: #D8DEE9;
-  border: 2px solid #000;
+  color: var(--input-fg);
+  background-color: var(--input-bg);
+  border: 2px solid var(--input-line);
 }
 .input__lg:focus {
-  border-color: #4d4d4d;
+  border-color: var(--line);
   box-shadow: inset 0 0 0 2px;
 }
 [class*="__lg"] {
@@ -204,7 +858,53 @@ body {
 }
 .filters {
   width: 100%;
-  margin: unset auto;
+  /* `margin: unset auto` here used to be invalid CSS (a CSS-wide keyword cannot
+     be mixed into a shorthand), so the row fell back to the 12px stack-exception
+     margin and sat right under the Add button. Sitting on the card's own block
+     rhythm instead separates "add a task" from "narrow the list". */
+  margin: 2.8rem auto 0;
+  /* three buttons that sit apart, each with its own edge, instead of one
+     segmented strip: the gap is what makes the row read as a group of controls
+     rather than a piece of chrome */
+  display: flex;
+  gap: 0.8rem;
+}
+.filters > .btn.toggle-btn {
+  flex: 1 1 0;
+  margin: 0;
+  border: 1px solid var(--filter-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  padding: 0.8rem 0.6rem;
+}
+/* keep the dashed focus ring inside the group: the group clips its corners, so
+   an outward ring would show as a sliver through the divider */
+.filters > .btn.toggle-btn:focus {
+  outline-offset: -3px;
+}
+.filters > .btn.toggle-btn:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.filters > .btn.toggle-btn[aria-pressed="true"],
+.filters > .btn.toggle-btn[aria-pressed="true"]:hover {
+  background: var(--action-bg);
+  /* same rule as the Add button: the selected tab's fill and its edge travel
+     together from the Night cream to the Solarized green */
+  border-color: var(--action-bg);
+  color: var(--action-fg);
+  text-decoration: none;
+}
+@media screen and (max-width: 549px) {
+  .filters {
+    margin-top: 2.5rem;
+  }
+  /* the card's padding drops to 1rem here, which left the bare fold arrow
+     sitting on the heading's shoulders; 3rem gives it the top of the card to
+     itself, as the 4rem padding does on wider screens */
+  .todoapp {
+    padding-top: 3rem;
+  }
 }
 /* Todo item styles */
 .todo {
@@ -215,12 +915,85 @@ body {
 .todo > * {
   flex: 0 0 100%;
 }
+/* One task is one line: the checkbox and name on the left, the row's own
+   actions on the right. They used to be full-width buttons under every task,
+   which made each row ~99px tall and the list read as a wall of buttons.
+   The actions stay in the tab order and appear when the row is hovered or
+   holds focus; touch devices, which have no hover, always show them. */
+.todo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+/* one line per task, so the list rhythm tightens to match — the stack-large
+   28px between rows belonged to the old two-line rows */
+.todo-list > * + * {
+  margin-top: 0.8rem;
+}
+.todo-row > .c-cb {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.todo-row .todo-label {
+  overflow-wrap: anywhere;
+}
+.todo-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.4rem;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.todo:hover .todo-actions,
+.todo:focus-within .todo-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .todo-actions {
+    opacity: 1;
+  }
+}
+.todo-actions .btn {
+  padding: 0.3rem 0.7rem;
+  font-size: 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+}
+.todo-actions .btn:hover {
+  color: var(--fg);
+  border-color: var(--line);
+}
+.todo-actions .btn--danger {
+  color: var(--fg);
+}
+.todo-actions .btn--danger:hover {
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+/* done work recedes: struck through and dimmed, so what is still open leads */
+.c-cb > input[type="checkbox"]:checked + label .todo-name {
+  /* the strike is the completed signal, not a change of ink: fading the name
+     would give the app a second text colour */
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+/* nothing to show for this filter: say so instead of leaving a blank space */
+.empty-state {
+  margin: 0 auto;
+  padding: 1.2rem 0;
+  font-size: 1.6rem;
+  color: var(--muted);
+}
 .todo-text {
-  background-color: #D8DEE9;
+  background-color: var(--input-bg);
+  /* the app sets color-scheme:dark, so an input with no colour of its own draws
+     white text — invisible on the light entry box. It gets the entry field ink. */
+  color: var(--input-fg);
   width: 100%;
   min-height: 4.4rem;
   padding: 0.4rem 0.8rem;
-  border: 2px solid #565656;
+  border: 2px solid var(--line-strong);
 }
 .todo-text:focus {
   box-shadow: inset 0 0 0 2px;
@@ -268,12 +1041,17 @@ body {
 .c-cb > label::before {
   content: "";
   position: absolute;
-  border: 2px solid currentColor;
-  background: transparent;
+  /* the box is a little copy of the entry bar: the same fill (#d8dade in Night,
+     #eee8d5 at the Solarized end) edged in the same border the entry bar uses.
+     The fill alone would swallow the tick in Night, where the link/glyph ink is
+     light, so the border and the tick take the entry bar's own pair instead of
+     currentColor. */
+  border: 2px solid var(--input-line);
+  background: var(--input-bg);
 }
 .c-cb > input[type="checkbox"]:focus + label::before {
   border-width: 4px;
-  outline: 3px dashed #228bec;
+  outline: 3px dashed var(--ring);
 }
 .c-cb > label::after {
   box-sizing: content-box;
@@ -286,6 +1064,9 @@ body {
   transform: rotate(-45deg);
   border: solid;
   border-width: 0 0 5px 5px;
+  /* the tick has its own ink: black in Night, the near-black green
+     #000300 at the Solarized end */
+  border-color: var(--check-ink);
   border-top-color: transparent;
   opacity: 0;
   background: transparent;

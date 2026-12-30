@@ -4,11 +4,25 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0E1116" />
+    <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="A to-do list built with ReactJS. Runs in memory."
     />
+    <script>
+      /* Apply the saved palette before anything is painted, so following a
+         link from csnti.net never flashes the other theme. ThemeSlider writes
+         the same key, so the choice follows the visitor across the site.
+
+      try {
+        const raw = +localStorage.getItem('csnti-shift');
+        const v = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+        const root = document.documentElement;
+        root.style.setProperty('--shift', v / 100);
+        root.style.colorScheme = v > 50 ? 'light' : 'dark';
+      } catch (e) {}
+    </script>
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <!--
       manifest.json provides metadata used when your web app is installed on a

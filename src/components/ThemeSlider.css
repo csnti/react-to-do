@@ -1,0 +1,105 @@
+/* The Night/Solarized control, ported from csnti.net/index.html.
+   Every metric here is copied from that page's .theme rules — 40px tall and
+   centred on the heading's row, 132px track, 9px gaps, 9.5px uppercase sans —
+   so the control looks and lands identically. The only change is placement:
+   csnti.net puts it in the second grid column of the page, while this app's
+   content is a centred card, so it takes the same corner offsets (24px down,
+   28px in) as a fixed box.
+
+   The corner is only its seat when the card has room beside it — see
+   useCornerRails.js, which measures this control's real width and sets
+   data-rails on <html>. Otherwise it is static, above the card, in flow.
+   There is deliberately no scrollbar-compensating transform here: an earlier
+   version shifted the control left by a scrollbar width on resize, which could
+   nudge "Night" against the card mid-drag. */
+.theme{
+  /* stacked: above the card, right-aligned, in flow */
+  position:static;
+  align-self:flex-end;
+  margin:2.4rem 0 0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  height:40px;
+  font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:9.5px;
+  /* `normal`, not the app's inherited leading: the gallery's comment records
+     exactly this bug — with a taller inherited line box the two micro-labels
+     ride ~1px above the track, so the same control sat lower beside the bar on
+     csnti.net than it does here. Both pages now state the same leading. */
+  line-height:normal;
+  font-weight:400;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--theme-label);
+  white-space:nowrap;
+}
+/* the corner seat, restored by useCornerRails only when the measured rails
+   leave the card 480px or more */
+html[data-rails] .theme{
+  position:fixed;
+  top:24px;
+  right:28px;
+  margin:0;
+  z-index:10;
+}
+.theme input[type="range"]{
+  width:132px;
+  margin:0;
+  height:22px;
+  /* the bar is a legend for the card's edge: it runs from the border's current
+     colour to the blue-grey the border becomes at the Solarized end, so dragging
+     it shows what it is doing to the border. The native
+     track is replaced, so it needs the track
+     and thumb pseudo-elements spelled out for both engines. */
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  cursor:pointer;
+}
+.theme input[type="range"]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(to right,var(--card-edge),var(--sun-card-edge));
+}
+.theme input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:12px;
+  height:12px;
+  margin-top:-4px;
+  border-radius:50%;
+  background:var(--fg);
+  border:2px solid var(--card-border);
+}
+.theme input[type="range"]::-moz-range-track{
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(to right,var(--card-edge),var(--sun-card-edge));
+}
+.theme input[type="range"]::-moz-range-thumb{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--fg);
+  border:2px solid var(--card-border);
+}
+/* The app's global focus style is a dashed 3px ring; the control matches the
+   rest of csnti.net instead, which rings only for keyboard focus. */
+.theme input[type="range"]:focus{
+  outline:none;
+}
+.theme input[type="range"]:focus-visible{
+  outline:2px solid var(--focus);
+  outline-offset:3px;
+}
+
+/* The control keeps ONE size at every width: the 132px track, 9px gaps and
+   9.5px labels of csnti.net's desktop slider. csnti.net itself shortens the
+   track to 96/72/60px on phones, which makes the bar change size as the window
+   narrows; here it must not. The whole control is about 245px wide, so it still
+   fits inside the phone gutters (14px, then 12px) down to roughly 270px. The
+   only phone adjustment left is the extra air above the card, because the
+   control is stacked there rather than sitting in the corner. */
+@media (max-width:600px){
+  .theme{ margin-top:1.6rem }
+}

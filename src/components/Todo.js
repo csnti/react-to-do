@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 
 export default function Todo(props) {
 
@@ -83,10 +83,5 @@ export default function Todo(props) {
     </div>
   );
   
-  useEffect(() =>{
-    console.log("side effect");
-
-  });
-
   return <li className="todo">{isEditing ? editingTemplate : viewTemplate}</li>
 }

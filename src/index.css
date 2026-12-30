@@ -519,16 +519,29 @@ html[data-rails] .page > .todoapp {
 /* THE FOLD CONTROL
    A tiny chevron sits on the card's top edge. Clicking it folds the heading
    away and the list rises into the space, so a short window can show more
-   tasks without scrolling. The heading is wrapped in a grid row that animates
-   from 1fr to 0fr — the row is the heading's real height, so the fold needs no
-   magic numbers and stays exact if the heading's size ever changes. */
+   tasks without scrolling. The heading's height is animated in pixels, measured
+   from the heading itself and set inline by App.js: a grid row going 1fr to 0fr
+   reads better, but engines that do not interpolate fr tracks (Firefox) resolve
+   it in one step, which left the text fading while the list jumped.
+   The fold is deliberately slow: 2.36s is long enough that the heading reads as
+   sliding shut rather than snapping out of the way, and the chevron, the text
+   and the row all run on that one duration so the shutter closes as one piece. */
 .card-title {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 300ms cubic-bezier(.4, 0, .2, 1);
+  /* the clip does the hiding on both axes: it reaches far to the right so the
+     tools hanging off the heading's corner are never cut, and it follows the
+     animated height downwards as the heading shuts */
+  clip-path: inset(0 -100vw 0 0);
+  transition: height 2360ms cubic-bezier(.4, 0, .2, 1);
+}
+.card-title.is-folded {
+  height: 0;
 }
 .card-title__clip {
-  min-height: 0;
+  /* the pencil and the two chips under it are taller than the heading on a
+     narrow phone, and the height the fold animates is measured from here, so
+     the floor stays on in both states rather than only while the heading is
+     open */
+  min-height: 6.4rem;
   /* the fold clips downwards only. Laying the clip out as vertical overflow
      would also cut the tools when a long heading pushes them past the form, so
      the mask is an inset that reaches far to the right instead. */
@@ -544,12 +557,6 @@ html[data-rails] .page > .todoapp {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-}
-.card-title:not(.is-folded) .card-title__clip {
-  /* the pencil and the two chips under it are taller than the heading on a
-     narrow phone; this keeps the bottom chip from being clipped by the fold's
-     overflow box */
-  min-height: 6.4rem;
 }
 /* a blank heading has no right-hand corner to hang the tools from, so the line
    takes the whole row and the tools sit at its right edge — the same seat they
@@ -589,10 +596,13 @@ html[data-rails] .page > .todoapp {
   gap: 0.3rem;
   z-index: 1;
 }
-/* the pencil and the two chips travel together as one block. The arrow beside
-   the pencil is not in here: it is the handle that stays behind when the block
-   slides into the heading and fades, so it has to outlive it. */
+/* the pencil, the two chips and the arrow travel together as one block: the
+   arrow is inside it, so it slides out into the heading on the same curve
+   rather than fading where it stands. The block is its own positioning context
+   because the arrow hangs off the pencil's corner rather than taking a row of
+   its own. */
 .title-tools__slider {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -607,7 +617,9 @@ html[data-rails] .page > .todoapp {
   pointer-events: none;
 }
 /* the little arrow to the right of the pencil: it points into the heading,
-   because that is where the tools go when it is clicked */
+   because that is where the tools go when it is clicked. It is a child of the
+   sliding block, so it leaves with the pencil and the chips - the heading's own
+   text is what brings them back. */
 .title-tools__fold {
   position: absolute;
   top: 0;
@@ -626,11 +638,6 @@ html[data-rails] .page > .todoapp {
 }
 .title-tools__fold svg {
   display: block;
-  transition: transform 220ms cubic-bezier(.4, 0, .2, 1);
-}
-.title-tools.is-collapsed .title-tools__fold svg {
-  /* shut: the arrow turns back outwards, the way the tools would come */
-  transform: rotate(180deg);
 }
 .title-tools__fold:hover {
   opacity: 0.7;
@@ -747,21 +754,40 @@ html[data-rails] .page > .todoapp {
 }
 .card-title h1,
 .card-title .title-edit {
-  transition: transform 300ms cubic-bezier(.4, 0, .2, 1), opacity 180ms linear;
+  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1), opacity 2360ms linear;
 }
 /* the heading is clickable (it hides/shows the title tools), so it should say so
    before the click: a small lift toward the theme's light neutral, which is
-   lighter than the ink at both ends of the sweep */
+   lighter than the ink at both ends of the sweep. The colour stays quick: it is
+   hover feedback, not part of the 2.36s fold. */
 .card-title h1 {
   cursor: pointer;
-  transition: transform 300ms cubic-bezier(.4, 0, .2, 1), opacity 180ms linear,
+  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1), opacity 2360ms linear,
     color 140ms linear;
 }
 .card-title h1:hover {
   color: color-mix(in srgb, var(--fg) 78%, var(--input-bg));
 }
-.card-title.is-folded {
-  grid-template-rows: 0fr;
+/* the heading's words are a button so the fold has a keyboard handle. It carries
+   no chrome of its own: the h1's type, ink and hover are the whole appearance,
+   and only the ring marks it as a control. */
+.card-title__toggle {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.card-title__toggle:focus-visible {
+  outline: 0.2rem solid var(--fg);
+  outline-offset: 0.3rem;
+  border-radius: 2px;
+}
+.card-title__toggle:focus:not(:focus-visible) {
+  outline: none;
 }
 .card-title.is-folded h1,
 .card-title.is-folded .title-edit {
@@ -804,19 +830,24 @@ html[data-rails] .page > .todoapp {
 }
 .card-fold svg {
   display: block;
-  transition: transform 280ms cubic-bezier(.4, 0, .2, 1);
+  /* the chevron flips over its own horizontal axis instead of spinning: it tips
+     back on its top edge and lands pointing the other way, the way a lid falls
+     shut. The small perspective keeps the turn reading as a hinge rather than a
+     flat squash; both states carry the same perspective() so the two can
+     interpolate. */
+  transform: perspective(120px) rotateX(0deg);
+  transform-origin: center center;
+  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1);
 }
 .card-fold[aria-expanded="false"] svg {
-  transform: rotate(180deg);
+  transform: perspective(120px) rotateX(180deg);
 }
-@media (prefers-reduced-motion: reduce) {
-  .card-title,
-  .card-title h1,
-  .card-title .title-edit,
-  .card-fold svg {
-    transition: none;
-  }
-}
+/* No prefers-reduced-motion override on the fold. It used to zero these
+   durations, which made the heading shut instantly on any device that reported
+   "reduce motion" - and since the tool slide beside the pencil never opted out
+   either, the card ended up half animated: the pencil moved, the title jumped.
+   The whole card now moves on the same terms: the fold slides at 2.36s
+   everywhere, so the two can be tuned together. */
 /* the count is a caption, not a headline: at 28.5px it was the loudest thing on
    the card after the title, so the tasks sat under a shout */
 #list-heading {

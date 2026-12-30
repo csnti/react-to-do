@@ -60,6 +60,27 @@ function App(props) {
   const canUndo = titleIndex > 0;
   const canRedo = titleIndex < titleHistory.length - 1;
 
+  /* The fold animates the heading row's own height in pixels. It used to be a
+     grid row taken from 1fr to 0fr, which is elegant but only interpolates
+     where the engine animates fr tracks: Firefox resolves both ends at once, so
+     the row shut while the text still faded and everything under it jumped
+     instead of sliding up. A measured height animates in every engine, and the
+     observer keeps the number right when the heading wraps or the editor opens.
+     The clip's min-height keeps the measurement steady while the row is shut. */
+  const titleClipRef = useRef(null);
+  const [titleHeight, setTitleHeight] = useState(null);
+
+  useEffect(() => {
+    const el = titleClipRef.current;
+    if (!el) return undefined;
+    const measure = () => setTitleHeight(el.getBoundingClientRect().height);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem(TITLE_KEY, title);
@@ -176,8 +197,12 @@ function App(props) {
       <div className="page">
         <ThemeSlider rootRef={themeRef} />
         <div className="todoapp stack-large">
-          <div className={"card-title" + (titleOpen ? "" : " is-folded")} aria-hidden={!titleOpen}>
-            <div className="card-title__clip">
+          <div
+            className={"card-title" + (titleOpen ? "" : " is-folded")}
+            style={titleHeight === null ? undefined : { height: titleOpen ? titleHeight : 0 }}
+            aria-hidden={!titleOpen}
+          >
+            <div className="card-title__clip" ref={titleClipRef}>
               <div
                 className={
                   "card-title__line" +
@@ -205,7 +230,26 @@ function App(props) {
                     }}
                   />
                 ) : (
-                  <h1 onClick={() => setToolsVisible(visible => !visible)}>{title}</h1>
+                  <h1>
+                    {/* a blank heading has nothing to click and always shows its
+                        tools, so it stays plain text. Any other heading is the
+                        control: clicking the words tucks the tools away and,
+                        once they are gone, brings them back. It is a button so
+                        the arrow's fold is not the keyboard's only handle. */}
+                    {title.trim() === "" ? (
+                      title
+                    ) : (
+                      <button
+                        type="button"
+                        className="card-title__toggle"
+                        aria-expanded={showTools}
+                        tabIndex={titleOpen ? 0 : -1}
+                        onClick={() => setToolsVisible(visible => !visible)}
+                      >
+                        {title}
+                      </button>
+                    )}
+                  </h1>
                 )}
                 <div className={"title-tools" + (showTools ? "" : " is-collapsed")}>
                   <div className="title-tools__slider" aria-hidden={!showTools}>
@@ -254,11 +298,12 @@ function App(props) {
                       </svg>
                     </button>
                   </div>
-                  </div>
                   {/* the little arrow beside the pencil folds the tools away
-                      into the heading; it is the only way back, so it stays
-                      behind when they slide. A blank heading has nothing to
-                      slide into and always shows its tools, so no arrow. */}
+                      into the heading, so it travels with them: it sits inside
+                      the sliding block and leaves on the same curve. A heading
+                      with text in it is the control that brings them back. A
+                      blank heading has nothing to slide into and always shows
+                      its tools, so no arrow. */}
                   {!editingTitle && title.trim() !== "" && (
                     <button
                       type="button"
@@ -266,14 +311,19 @@ function App(props) {
                       title={showTools ? "Hide heading tools" : "Show heading tools"}
                       aria-label={showTools ? "Hide the heading tools" : "Show the heading tools"}
                       aria-expanded={showTools}
-                      tabIndex={titleOpen ? 0 : -1}
+                      tabIndex={titleOpen && showTools ? 0 : -1}
                       onClick={() => setToolsVisible(visible => !visible)}
                     >
-                      <svg viewBox="0 0 16 16" width="9" height="9" aria-hidden="true" focusable="false">
-                        <path d="M10.2 4.4 5.4 8l4.8 3.6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                      {/* the same chevron as the card's own fold control at the
+                          top edge, turned to point into the heading: same 12 x 8
+                          drawing, same 1.6 stroke, so the two arrows read as one
+                          glyph at rest */}
+                      <svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true" focusable="false">
+                        <path d="M6.5 11 1.5 6l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
                   )}
+                  </div>
                 </div>
               </div>
             </div>

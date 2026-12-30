@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
 import Todo from "./components/Todo";
@@ -16,20 +16,11 @@ const FILTER_NAMES = Object.keys(FILTER_MAP);
 
 /* The heading is the user's own: the pencil opens it for editing, the two
    little rectangles under the pencil walk back and forth through the names it
-   has had. The name is kept in the same storage the palette uses, so a renamed
-   list still has its name on the next visit. */
-const TITLE_KEY = "csnti-title";
+   has had. The name lives only in this tab's session: nothing is written to
+   storage, so a refresh starts again from the default heading rather than
+   restoring a half-finished rename. Undo and redo still walk the history for
+   as long as the page is open. */
 const DEFAULT_TITLE = "To-Do";
-function readTitle() {
-  try {
-    const saved = localStorage.getItem(TITLE_KEY);
-    /* a saved empty name is a real choice: it leaves the heading blank. Only a
-       missing key falls back to the default. */
-    return saved === null ? DEFAULT_TITLE : saved;
-  } catch (e) {
-    return DEFAULT_TITLE;
-  }
-}
 
 
 function App(props) {
@@ -47,7 +38,7 @@ function App(props) {
   /* the title's history, oldest first, with a cursor so the same list can be
      walked in both directions: undo steps back, redo steps forward, and a new
      edit after an undo drops the redo branch */
-  const [titleHistory, setTitleHistory] = useState(() => [readTitle()]);
+  const [titleHistory, setTitleHistory] = useState(() => [DEFAULT_TITLE]);
   const [titleIndex, setTitleIndex] = useState(0);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
@@ -81,11 +72,78 @@ function App(props) {
     return () => observer.disconnect();
   }, []);
 
+  /* THE FIELD LEAVING
+     Saving used to swap the field for the heading between two frames. Now the
+     tinted box is left behind for a moment and retracts to the words' own width
+     while it fades over 2.5s, and the pencil and its chips come back over 3.67s, so
+     closing the editor is the opening growth played backwards. The box's start
+     geometry is measured from the field as it actually stood, which matters when
+     the editor is closed part way through the growth. */
+  const [titleGhost, setTitleGhost] = useState(null);
+  const [titleReturning, setTitleReturning] = useState(false);
+
+  function leaveTitleField() {
+    const field = document.querySelector(".title-edit");
+    const clip = titleClipRef.current;
+    if (field && clip) {
+      const f = field.getBoundingClientRect();
+      const c = clip.getBoundingClientRect();
+      setTitleGhost({
+        x: f.left - c.left,
+        y: f.top - c.top,
+        w: f.width,
+        h: f.height,
+        k: null
+      });
+    }
+    setTitleReturning(true);
+  }
+
+  /* the words are back on screen in the same render, so their width is read here:
+     the box can only retract to a width the heading actually has */
+  useLayoutEffect(() => {
+    if (!titleGhost || titleGhost.k !== null) return;
+    const h1 = document.querySelector("#app-title h1");
+    /* the same width the field opened at, so the box retracts into exactly the
+       shape the growth started from */
+    const to = h1 ? Math.max(64, Math.round(h1.getBoundingClientRect().width + 8) + 4) : 64;
+    setTitleGhost(g => (g && g.k === null ? { ...g, k: +(to / g.w).toFixed(4) } : g));
+  }, [titleGhost]);
+
+  /* the box is only a picture: it goes when the slower of the two fades is done,
+     and the class that sets the tools' 3.67s fade has to stay on the row for
+     the whole fade or it would snap to finished the moment it was removed */
   useEffect(() => {
-    try {
-      localStorage.setItem(TITLE_KEY, title);
-    } catch (e) {}
-  }, [title]);
+    if (!titleReturning) return undefined;
+    const timer = setTimeout(() => {
+      setTitleReturning(false);
+      setTitleGhost(null);
+    }, 3670);
+    return () => clearTimeout(timer);
+  }, [titleReturning]);
+
+  /* A HEADING THAT WRAPS IS WIDER ON ONE LINE THAN THE ROW.
+     The field is a single line, so such a title cannot fit it however wide the
+     box opens; the input answers by scrolling to the caret, and as the box grew
+     that scroll unrolled (158px to 72px on a phone), dragging the words
+     leftwards under the caret. Where the text does not fit, the field opens at
+     the row's own width instead: the box then has no size left to animate and
+     the text stays where the browser put it. This is checked once, when the
+     field opens - not on every keystroke, or a long word typed mid-growth would
+     slam the box to full width. */
+  const titleFitRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!editingTitle || titleFitRef.current) return;
+    titleFitRef.current = true;
+    const input = document.querySelector(".title-edit");
+    const clip = titleClipRef.current;
+    if (!input || !clip) return;
+    if (input.scrollWidth > input.clientWidth + 1) {
+      const row = Math.round(clip.getBoundingClientRect().width);
+      setTitleFrom(prev => (prev === null || Math.round(prev) === row ? prev : row));
+    }
+  }, [editingTitle]);
 
   function commitTitle(raw) {
     /* empty is allowed: it blanks the heading, which is why the buttons have to
@@ -97,17 +155,55 @@ function App(props) {
     setTitleIndex(nextHistory.length - 1);
   }
 
+  /* the editor grows out of the heading rather than snapping to the row: the
+     field starts as wide as the words it replaces (never a sliver, so a blank
+     heading still opens a usable box) and widens to meet the tools over 3.2s.
+     The width is measured here, while the h1 is still on screen. */
+  const [titleFrom, setTitleFrom] = useState(null);
+  /* where the tools are standing when the pencil is clicked, in px from the
+     row's left edge. The field's opening width is a rounded number, so the seat
+     derived from it could differ from the tools' real seat by half a pixel and
+     they would shuffle sideways on the click frame; measured here, they do not
+     move at all while they fade. */
+  const [titleSeat, setTitleSeat] = useState(null);
+
   function startTitleEdit() {
+    /* a second click before the last box has finished retracting takes over from
+       it rather than drawing on top of it */
+    setTitleReturning(false);
+    setTitleGhost(null);
+    titleFitRef.current = false;
+    const h1 = document.querySelector("#app-title h1");
+    const words = h1 ? h1.getBoundingClientRect().width : 0;
+    /* the box opens a shade wider than the words, never exactly as wide: an
+       input whose text is even a fraction wider than its content box scrolls to
+       the caret, and that scroll unrolls as the box grows - the words twitched
+       1px at the click and back again. 4px of slack (on top of the field's 8px
+       of padding) is invisible and the caret always fits. */
+    setTitleFrom(Math.max(64, Math.round(words + 8) + 4));
+    const row = titleClipRef.current;
+    const tools = row ? row.querySelector(".title-tools") : null;
+    if (row && tools) {
+      const t = tools.getBoundingClientRect();
+      const r = row.getBoundingClientRect();
+      setTitleSeat(+(t.left - r.left).toFixed(2));
+    } else {
+      setTitleSeat(null);
+    }
     setTitleDraft(title);
     setEditingTitle(true);
   }
 
   function saveTitle() {
+    leaveTitleField();
     commitTitle(titleDraft);
     setEditingTitle(false);
   }
 
   function cancelTitleEdit() {
+    /* Escape puts the old words back, and the box leaves the same way the saved
+       ones do: it closes over them instead of vanishing */
+    leaveTitleField();
     setEditingTitle(false);
   }
 
@@ -203,12 +299,42 @@ function App(props) {
             aria-hidden={!titleOpen}
           >
             <div className="card-title__clip" ref={titleClipRef}>
+              {titleGhost ? (
+                /* the field's own tint, drawn where the field stood and behind
+                   the words, so the heading's text is the only text on screen
+                   while it retracts */
+                <span
+                  className="title-edit-ghost"
+                  aria-hidden="true"
+                  style={{
+                    left: titleGhost.x + "px",
+                    top: titleGhost.y + "px",
+                    width: titleGhost.w + "px",
+                    height: titleGhost.h + "px",
+                    "--retract-k": titleGhost.k === null ? 1 : titleGhost.k
+                  }}
+                />
+              ) : null}
               <div
                 className={
                   "card-title__line" +
-                  (editingTitle ? " is-editing" : title.trim() === "" ? " is-empty" : "")
+                  (editingTitle ? " is-editing" : "") +
+                  /* a blank heading keeps its own state while the field is open:
+                     its tools were already sitting at the row's right edge (a
+                     blank line has no corner to hang them from), so they have to
+                     fade out from there rather than slide to the words' edge */
+                  ((editingTitle ? titleDraft : title).trim() === "" ? " is-empty" : "") +
+                  (titleReturning ? " is-returning" : "")
                 }
                 id="app-title"
+                style={
+                  editingTitle && titleFrom !== null
+                    ? {
+                        "--edit-from": titleFrom + "px",
+                        ...(titleSeat === null ? {} : { "--tools-seat": titleSeat + "px" })
+                      }
+                    : undefined
+                }
               >
                 {editingTitle ? (
                   <input
@@ -244,7 +370,9 @@ function App(props) {
                         className="card-title__toggle"
                         aria-expanded={showTools}
                         tabIndex={titleOpen ? 0 : -1}
-                        onClick={() => setToolsVisible(visible => !visible)}
+                        onClick={() => {
+                        if (!editingTitle) setToolsVisible(visible => !visible);
+                      }}
                       >
                         {title}
                       </button>
@@ -272,11 +400,20 @@ function App(props) {
                     <button
                       type="button"
                       className="title-chip"
-                      disabled={!canUndo || editingTitle}
+                      /* the fade-out must not change how they look: the block
+                         dissolves as one picture, so a chip that was live an
+                         instant ago cannot drop to the 45% disabled ink in the
+                         click frame and then fade from there. Its history state
+                         is frozen for the length of the fade; it is untabbable
+                         and its click is a no-op while the words can be typed,
+                         so nothing stale can be reached. */
+                      disabled={!canUndo}
                       aria-label="Undo heading change"
                       title="Undo"
-                      tabIndex={titleOpen && showTools ? 0 : -1}
-                      onClick={undoTitle}
+                      tabIndex={titleOpen && showTools && !editingTitle ? 0 : -1}
+                      onClick={() => {
+                        if (!editingTitle) undoTitle();
+                      }}
                     >
                       <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false">
                         <path d="M5.8 2.6 2.2 6.2l3.6 3.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -286,11 +423,13 @@ function App(props) {
                     <button
                       type="button"
                       className="title-chip"
-                      disabled={!canRedo || editingTitle}
+                      disabled={!canRedo}
                       aria-label="Redo heading change"
                       title="Redo"
-                      tabIndex={titleOpen && showTools ? 0 : -1}
-                      onClick={redoTitle}
+                      tabIndex={titleOpen && showTools && !editingTitle ? 0 : -1}
+                      onClick={() => {
+                        if (!editingTitle) redoTitle();
+                      }}
                     >
                       <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false">
                         <path d="M10.2 2.6l3.6 3.6-3.6 3.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -304,14 +443,19 @@ function App(props) {
                       with text in it is the control that brings them back. A
                       blank heading has nothing to slide into and always shows
                       its tools, so no arrow. */}
-                  {!editingTitle && title.trim() !== "" && (
+                  {title.trim() !== "" && (
                     <button
                       type="button"
                       className="title-tools__fold"
                       title={showTools ? "Hide heading tools" : "Show heading tools"}
                       aria-label={showTools ? "Hide the heading tools" : "Show the heading tools"}
                       aria-expanded={showTools}
-                      tabIndex={titleOpen && showTools ? 0 : -1}
+                      /* it stays mounted while the editor is open, so the whole
+                         block - pencil, chips and this arrow - dissolves as one
+                         over the 3.2s fade instead of the arrow blinking out
+                         first; unclickable and untabbable there, because the
+                         block has no job to do while the words can be typed */
+                      tabIndex={titleOpen && showTools && !editingTitle ? 0 : -1}
                       onClick={() => setToolsVisible(visible => !visible)}
                     >
                       {/* the same chevron as the card's own fold control at the

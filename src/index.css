@@ -294,6 +294,9 @@ body {
     font-size: 1.9rem;
     line-height: 1.31579;
   }
+  .card-title {
+    --title-fs: 3.8rem;
+  }
 }
 /* The page column: the card's column, the footer under it, and never less than
    the window. .page takes the slack, so when the list is short the link is
@@ -515,6 +518,7 @@ html[data-rails] .page > .todoapp {
   text-align: center;
   margin: 0;
   margin-bottom: 1rem;
+  font-size: var(--title-fs);
 }
 /* THE FOLD CONTROL
    A tiny chevron sits on the card's top edge. Clicking it folds the heading
@@ -527,6 +531,11 @@ html[data-rails] .page > .todoapp {
    sliding shut rather than snapping out of the way, and the chevron, the text
    and the row all run on that one duration so the shutter closes as one piece. */
 .card-title {
+  /* the heading's own size, stated once, because the editor has to be set in
+     exactly the same type: when the two disagreed (38px heading over a 32px
+     field on the desktop, 28px over 32px on a phone) the words changed size at
+     the click, and on the phone they did not even fit the field as it opened */
+  --title-fs: 2em;
   /* the clip does the hiding on both axes: it reaches far to the right so the
      tools hanging off the heading's corner are never cut, and it follows the
      animated height downwards as the heading shuts */
@@ -537,6 +546,9 @@ html[data-rails] .page > .todoapp {
   height: 0;
 }
 .card-title__clip {
+  /* the box that is left behind when the editor closes is placed against this
+     element, so its measured coordinates are the row's own */
+  position: relative;
   /* the pencil and the two chips under it are taller than the heading on a
      narrow phone, and the height the fold animates is measured from here, so
      the floor stays on in both states rather than only while the heading is
@@ -557,6 +569,15 @@ html[data-rails] .page > .todoapp {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
+  /* the tool column's own width, stated rather than inferred, so the editor
+     knows exactly how much of the row is left for its field */
+  --tools-w: 3.8rem;
+  /* the fold slides this whole line, not the words alone: the pencil and the
+     two chips hang off the line, so moving the line takes them out through the
+     top edge with the heading and brings them back down with it, instead of
+     leaving them to be cut off in place by the closing clip. Same duration and
+     curve as the row's own height, because they are one movement. */
+  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1), opacity 2360ms linear;
 }
 /* a blank heading has no right-hand corner to hang the tools from, so the line
    takes the whole row and the tools sit at its right edge — the same seat they
@@ -570,11 +591,10 @@ html[data-rails] .page > .todoapp {
   align-items: flex-start;
   justify-content: flex-end;
 }
-/* both blank and editing put the tools at the row's top-right corner, measured
-   from the line's top rather than from the field's height, so no change of
-   field, font or platform can shift them when the editor opens */
-.card-title__line.is-empty .title-tools,
-.card-title__line.is-editing .title-tools {
+/* a blank heading puts the tools at the row's top-right corner, measured from
+   the line's top rather than from the field's height, so no change of field,
+   font or platform can shift them when the editor opens */
+.card-title__line.is-empty .title-tools {
   position: static;
   flex: 0 0 auto;
   margin: 0.1rem 0 0;
@@ -589,7 +609,12 @@ html[data-rails] .page > .todoapp {
   position: absolute;
   top: 0.1rem;
   left: 100%;
+  width: var(--tools-w);
   margin-left: 0.9rem;
+  /* the block's own default fade, used by the collapse arrow; the long
+     dissolves into and out of the editor are set on the is-editing and
+     is-returning rules below */
+  transition: opacity 180ms linear;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -706,21 +731,111 @@ html[data-rails] .page > .todoapp {
 .title-tools__fold:focus:not(:focus-visible) {
   outline: none;
 }
-/* while the editor is open the heading becomes a form row: the field takes the
-   row and the pencil/history column sits flush with its right edge, so the
-   tools never hang off a short field or drift to the right of the title */
+/* while the editor is open the field takes the whole row, and the pencil and
+   the history column step aside. They used to hold the row's right end, which
+   pulled the field's centre 4.7rem/2 to the left of the heading's and dragged
+   the words with it as the box widened. With them out of the row the box's
+   centre can stay on the heading's centre for the whole 3.2s, so the words do
+   not move - not even at the click, where the field is already the words'
+   width about the words' centre. */
 .card-title__line.is-editing {
   width: 100%;
   max-width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
+  display: block;
 }
+/* they leave from where they were standing rather than from the row's corner:
+   the field starts at the words' width, so the tools' resting seat is half that
+   width past the row's centre, and they fade out there instead of jumping to
+   the edge of the row the moment the field opens */
+/* on the way out the same block takes 3.67s to come back, on the transition it
+   already had: a transition rather than an animation, so clicking the pencil
+   again part way through just reverses from wherever the fade had got to */
+.card-title__line.is-returning .title-tools {
+  transition: opacity 3670ms linear;
+}
+.card-title__line.is-editing .title-tools {
+  position: absolute;
+  top: 0.1rem;
+  /* the field's own padding and the slack added at the click come back off, so
+     the block sits exactly where the words' edge left it rather than a few px
+     past it. `--tools-seat` is that seat measured in px at the click; the calc
+     is only the fallback, for the frame before the measurement lands */
+  left: var(--tools-seat, calc(50% + var(--edit-from, 0px) * 0.5 - 0.6rem + 0.9rem));
+  margin: 0;
+  transform: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* they dissolve over the same 3.2s the field takes to gather, and the
+     visibility switch waits for the fade to finish - hiding the block at once
+     would leave the fade with nothing to draw. They are unclickable from the
+     first frame, which is what the pointer-events is for. */
+  transition: opacity 3200ms linear, visibility 0s linear 3200ms;
+}
+/* a blank heading's tools rest on the row's right edge, not on the words'
+   corner (there is no corner), so they keep that seat while they fade: the
+   frozen position above would drag them a third of the way across the row */
+.card-title__line.is-empty.is-editing .title-tools {
+  left: auto;
+  right: 0;
+  margin: 0;
+}
+/* the field's width is stated, not left to flex-grow, because it is animated:
+   it starts at the heading's own width and reaches the row's width over 3.2s */
 .card-title__line.is-editing .title-edit {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   width: 100%;
   margin: 0;
+  animation: title-field-grow 3200ms cubic-bezier(.4, 0, .2, 1) both;
+}
+/* the field opens outwards from the heading's own centre. At the first frame it
+   is the words' width with equal margins on both sides, so its centre sits on
+   the heading's centre; the two edges then travel out by the same amount and
+   land together on the row's two edges. Because the margins stay equal, the
+   field's centre - and therefore the centred text inside it - never moves. The
+   px start comes from the h1 measured at the click.
+   The tint fades up from nothing over the same 3.2s - unhurried next to the
+   2.5s the box takes to leave on a save - so the click reads as the field
+   gathering around the words rather than as a box being switched on. Only the
+   tint fades: the words themselves are opaque from the first frame, because
+   they were already on screen a frame earlier. */
+@keyframes title-field-grow {
+  from {
+    width: min(var(--edit-from, 6.4rem), 100%);
+    margin-left: calc((100% - min(var(--edit-from, 6.4rem), 100%)) / 2);
+    background-color: color-mix(in srgb, var(--fg) 0%, transparent);
+  }
+  to {
+    width: 100%;
+    margin-left: 0;
+    background-color: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+}
+/* SAVING IS THE GROWTH PLAYED BACKWARDS
+   The field's tint is left behind for 2.5s when the editor closes: it narrows
+   to the words' own width and fades, while the pencil and the chips come back
+   over 3.67s. The box is a picture of the tint, not the field, so the heading's own
+   text is the only text on screen the whole way. It shrinks about its centre -
+   the same centre the growth opened from - so the two movements are one.
+   `--retract-k` is the words' width over the box's, measured at the save. */
+.title-edit-ghost {
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  pointer-events: none;
+  transform-origin: center;
+  animation: title-field-retract 2500ms cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes title-field-retract {
+  from {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(var(--retract-k, 1));
+    opacity: 0;
+  }
 }
 /* below the desktop card the side padding is too thin for the tools to hang
    in, so a long heading keeps a column of its own for them instead — measured
@@ -736,25 +851,25 @@ html[data-rails] .page > .todoapp {
 .title-edit {
   display: block;
   margin: 0 auto 1rem;
-  padding: 0.2rem 0.4rem;
+  /* no top padding: an input centres its text in the content box, a block sets
+     it on a line box, and the two disagree by the field's 2px of top padding -
+     the words dropped 2px the moment the pencil was clicked. Pushing that 2px
+     under the text instead keeps the glyphs on the heading's own rows. */
+  padding: 0 0.4rem 0.4rem;
   font-family: inherit;
-  font-size: 2em;
+  /* the heading's size, not 2em of the card: the field must read as the same
+     words, not as a differently sized copy */
+  font-size: var(--title-fs);
   font-weight: bold;
-  line-height: 1.15;
+  line-height: inherit;
   text-align: center;
   color: var(--fg);
   background: color-mix(in srgb, var(--fg) 7%, transparent);
+  /* no rule under the field: the tint alone marks where the words can be
+     typed, so the heading keeps its own shape while it is being edited */
   border: 0;
-  border-bottom: 2px solid var(--card-border);
   border-radius: 2px;
   outline: none;
-}
-.title-edit:focus {
-  border-bottom-color: var(--fg);
-}
-.card-title h1,
-.card-title .title-edit {
-  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1), opacity 2360ms linear;
 }
 /* the heading is clickable (it hides/shows the title tools), so it should say so
    before the click: a small lift toward the theme's light neutral, which is
@@ -762,8 +877,7 @@ html[data-rails] .page > .todoapp {
    hover feedback, not part of the 2.36s fold. */
 .card-title h1 {
   cursor: pointer;
-  transition: transform 2360ms cubic-bezier(.4, 0, .2, 1), opacity 2360ms linear,
-    color 140ms linear;
+  transition: color 140ms linear;
 }
 .card-title h1:hover {
   color: color-mix(in srgb, var(--fg) 78%, var(--input-bg));
@@ -789,8 +903,10 @@ html[data-rails] .page > .todoapp {
 .card-title__toggle:focus:not(:focus-visible) {
   outline: none;
 }
-.card-title.is-folded h1,
-.card-title.is-folded .title-edit {
+/* folding shuts the card's lid: the whole line, tools included, rises through
+   the top edge and fades as the clip below it closes, so nothing is left
+   standing in the opening */
+.card-title.is-folded .card-title__line {
   transform: translateY(-115%);
   opacity: 0;
 }
@@ -1104,4 +1220,106 @@ html[data-rails] .page > .todoapp {
 }
 .c-cb > input[type="checkbox"]:checked + label::after {
   opacity: 1;
+}
+
+/* THE PHONE CARD IS THE DESKTOP CARD MADE SMALLER
+   Below the desktop card's own width every control used to keep its desktop
+   height while the card lost two thirds of its width, so the same card read as a
+   zoomed crop: a 66px add row on a 342px column, 44px task rows with 40px boxes,
+   and only 10px of padding between the content and the rim. These rules scale
+   the chassis with the card, at roughly the desktop card's own proportions, and
+   take the type down only as far as it stays comfortable to read - 1.8rem in the
+   entry bar, 1.4rem for a task - rather than the ~1.1rem a literal miniature
+   would need. */
+@media screen and (max-width: 549px) {
+  .todoapp {
+    /* the desktop card keeps 40px of air inside 600px, about 6.7% of its width;
+       this keeps that share instead of the old 10px sliver. The taller top is
+       the fold arrow's, as before. */
+    padding: 3rem 2.2rem 2.2rem;
+  }
+  .todoapp > form {
+    gap: 0.6rem;
+  }
+  /* the Add button takes the same quarter of the row it takes on the desktop,
+     so it cannot swell as the card narrows */
+  .todoapp > form .btn__lg {
+    flex: 0 0 24%;
+    min-width: 0;
+  }
+  .input__lg {
+    padding: 1.2rem;
+  }
+  [class*="__lg"] {
+    font-size: 1.8rem;
+  }
+  .filters {
+    margin-top: 2rem;
+    gap: 0.6rem;
+  }
+  .filters > .btn.toggle-btn {
+    padding: 0.55rem 0.5rem;
+    font-size: 1.4rem;
+  }
+  .card-title {
+    --title-fs: 2.8rem;
+  }
+  .card-title__clip {
+    /* the tool column is shorter here too, so the floor can fall with it */
+    min-height: 5.4rem;
+  }
+  .card-title__line {
+    --tools-w: 3.4rem;
+  }
+  .title-tool--edit {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .title-chip {
+    width: 1.4rem;
+    height: 1.2rem;
+  }
+  .title-tools__fold {
+    left: 1.9rem;
+    width: 1.3rem;
+    height: 1.6rem;
+  }
+  #list-heading {
+    font-size: 1.4rem;
+    margin-top: 1.6rem;
+  }
+  .todo-list > * + * {
+    margin-top: 0.6rem;
+  }
+  /* task rows: a 36px box on a 34px gutter, next to 14px names */
+  .c-cb {
+    font-size: 1.4rem;
+    min-height: 36px;
+    padding-left: 34px;
+  }
+  .c-cb > label {
+    padding: 6px 10px 4px;
+  }
+  .c-cb > label::before,
+  .c-cb > input[type="checkbox"] {
+    width: 36px;
+    height: 36px;
+  }
+  .c-cb > label::after {
+    top: 8px;
+    left: 7px;
+    width: 15px;
+    height: 6px;
+    border-width: 0 0 4px 4px;
+  }
+  .todo-actions .btn {
+    padding: 0.25rem 0.45rem;
+    font-size: 1.3rem;
+  }
+}
+@media screen and (max-width: 360px) {
+  /* three buttons across 248px leave "Completed" almost touching its edge */
+  .filters > .btn.toggle-btn {
+    font-size: 1.3rem;
+  }
 }

@@ -874,12 +874,17 @@ html[data-rails] .page > .todoapp {
 /* the heading is clickable (it hides/shows the title tools), so it should say so
    before the click: a small lift toward the theme's light neutral, which is
    lighter than the ink at both ends of the sweep. The colour stays quick: it is
-   hover feedback, not part of the 2.36s fold. */
+   hover feedback, not part of the 2.36s fold. While the lid is sliding, though,
+   the light is off entirely - the words travel under the pointer on their way
+   in and out, and flaring as they pass reads as a flicker, not as feedback. */
 .card-title h1 {
   cursor: pointer;
   transition: color 140ms linear;
 }
-.card-title h1:hover {
+.card-title.is-sliding h1 {
+  color: var(--fg);
+}
+.card-title:not(.is-sliding) h1:hover {
   color: color-mix(in srgb, var(--fg) 78%, var(--input-bg));
 }
 /* the heading's words are a button so the fold has a keyboard handle. It carries

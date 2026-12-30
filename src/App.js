@@ -34,6 +34,22 @@ function App(props) {
      visit begins with the list right under the edge; clicking the chevron
      unfolds the heading and its pencil. */
   const [titleOpen, setTitleOpen] = useState(false);
+  /* true for the 2.36s the lid takes to slide shut or open. The heading's hover
+     light is off for that whole time: while the words are travelling they pass
+     under the pointer, and lighting up mid-slide reads as a flicker rather than
+     as feedback. The length matches the height and transform transitions the
+     slide is made of. */
+  const [titleSliding, setTitleSliding] = useState(false);
+  const slideTimerRef = useRef(null);
+  useEffect(() => () => clearTimeout(slideTimerRef.current), []);
+
+  function toggleTitleOpen() {
+    if (editingTitle) saveTitle();
+    setTitleOpen(open => !open);
+    setTitleSliding(true);
+    clearTimeout(slideTimerRef.current);
+    slideTimerRef.current = setTimeout(() => setTitleSliding(false), 2360);
+  }
 
   /* the title's history, oldest first, with a cursor so the same list can be
      walked in both directions: undo steps back, redo steps forward, and a new
@@ -294,7 +310,7 @@ function App(props) {
         <ThemeSlider rootRef={themeRef} />
         <div className="todoapp stack-large">
           <div
-            className={"card-title" + (titleOpen ? "" : " is-folded")}
+            className={"card-title" + (titleOpen ? "" : " is-folded") + (titleSliding ? " is-sliding" : "")}
             style={titleHeight === null ? undefined : { height: titleOpen ? titleHeight : 0 }}
             aria-hidden={!titleOpen}
           >
@@ -493,10 +509,7 @@ function App(props) {
             aria-expanded={titleOpen}
             aria-controls="app-title"
             aria-label={titleOpen ? "Hide the heading" : "Show the heading"}
-            onClick={() => {
-              if (editingTitle) saveTitle();
-              setTitleOpen(open => !open);
-            }}
+            onClick={toggleTitleOpen}
           >
             <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
               <path
